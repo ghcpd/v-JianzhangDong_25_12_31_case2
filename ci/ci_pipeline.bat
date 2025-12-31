@@ -11,6 +11,7 @@ echo [CI] Import check...
 python -c "import app.main" || goto fail
 
 echo [CI] Configuration validation...
+set APP_MODE=dev
 python -c "from app.config import validate_config; validate_config()" || goto fail
 
 echo CI passed.

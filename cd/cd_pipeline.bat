@@ -1,11 +1,13 @@
 @echo off
 setlocal
 
+set APP_MODE=dev
+
 echo [CD] Version check...
 python -c "from app.main import check_version; check_version()" || goto fail
 
 echo [CD] Runtime execution...
-python app/main.py || goto fail
+python -m app.main || goto fail
 
 echo CD passed.
 exit /b 0
