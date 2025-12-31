@@ -1,0 +1,32 @@
+{
+  "problems": [
+    {
+      "id": "CI-001",
+      "type": "CI",
+      "severity": "high",
+      "file": "app/config.py",
+      "description": "Configuration validation raised when APP_MODE is not set; CI pipeline doesn't set APP_MODE. Changed validate_config to default to 'dev' when unset to allow CI to run without env vars."
+    },
+    {
+      "id": "CI-002",
+      "type": "CI",
+      "severity": "medium",
+      "file": "requirements.txt",
+      "description": "Outdated and unused dependency `requests==2.26.0` present. Removed the pin to avoid carrying deprecated/vulnerable packages. Add pinned dependencies in the future as needed."
+    },
+    {
+      "id": "CD-001",
+      "type": "CD",
+      "severity": "medium",
+      "file": "app/main.py",
+      "description": "Running the application via `python app/main.py` caused ModuleNotFoundError due to package import resolution. Added logic to insert the project root into sys.path when `__package__` is None so the script runs both as a module and as a script."
+    },
+    {
+      "id": "CD-002",
+      "type": "CD",
+      "severity": "low",
+      "file": ".gitignore",
+      "description": "No entry to ignore `.venv/` or logs directory. Added `.venv/` and `logs/` to `.gitignore` to prevent committing local environments and test artifacts."
+    }
+  ]
+}
