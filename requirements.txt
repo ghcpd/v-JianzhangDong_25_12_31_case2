@@ -1,1 +1,2 @@
-requests==2.26.0
+# No runtime third-party dependencies required by this project (uses stdlib)
+# If you add packages, pin exact versions here.

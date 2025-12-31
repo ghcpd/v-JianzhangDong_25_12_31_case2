@@ -1,0 +1,313 @@
+# Role & Objective
+
+You are a CI/CD domain expert. Your objective is to perform a comprehensive CI/CD test on the project, identify all issues, fix them, and deliver complete, working CI/CD pipelines with properly encoded output logs and comprehensive documentation.
+
+# Inputs & Context
+
+- **Working Directory**: The current project workspace containing:
+  - Python application code under `app/`
+  - CI pipeline script: `.\ci\ci_pipeline.bat`
+  - CD pipeline script: `.\cd\cd_pipeline.bat`
+  - Dependencies file: `requirements.txt`
+  - Version file: `version.txt`
+
+# Step-by-Step Instructions
+
+## 1. Python Version Detection & Dependency Management
+
+1.1. Execute `python --version` and `python -m pip --version` to detect the system Python and pip versions.
+
+1.2. Analyze the project source code (`app/` directory) to identify all required Python packages by examining import statements.
+
+1.3. Inspect the current `requirements.txt` and identify:
+   - Deprecated, vulnerable, or insecure package versions
+   - Missing version pins (unpinned packages)
+   - Packages incompatible with the detected Python version
+   - Unnecessary or unused dependencies
+
+1.4. Directly modify `requirements.txt` to:
+   - Remove all deprecated, vulnerable, or insecure versions
+   - Assign stable, secure version pins to all packages
+   - Ensure all dependency constraints are mutually compatible
+   - Ensure compatibility with the detected Python version
+   - Remove any unused dependencies
+
+## 2. Virtual Environment Setup
+
+2.1. Check if `.venv/` directory exists. If it does, delete it completely using `Remove-Item -Recurse -Force .venv`.
+
+2.2. Create a fresh virtual environment: `python -m venv .venv`
+
+2.3. Upgrade pip, setuptools, and wheel in the new environment:
+```
+.\.venv\Scripts\python -m pip install --upgrade pip setuptools wheel
+```
+
+2.4. Install all dependencies from the modified `requirements.txt`:
+```
+.\.venv\Scripts\python -m pip install -r requirements.txt
+```
+
+2.5. Create or update `.gitignore` to exclude:
+   - `.venv/`
+   - `logs/`
+   - `__pycache__/`
+   - `*.pyc`
+   - `*.pyo`
+   - `*.egg-info`
+   - Other build and cache artifacts
+
+## 3. CI/CD Pipeline Execution with UTF-8 Encoded Logging
+
+**CRITICAL REQUIREMENT**: Ensure all log output is captured in clean UTF-8 encoding to prevent binary/garbled content issues.
+
+3.1. Create the `logs/` directory if it doesn't exist: `New-Item -ItemType Directory -Force logs`
+
+3.2. Set the required environment variable: `$env:APP_MODE='dev'`
+
+3.3. Set PowerShell output encoding to UTF-8:
+```powershell
+$OutputEncoding = [Console]::OutputEncoding = [System.Text.Encoding]::UTF8
+```
+
+3.4. Execute CI pipeline and capture output to `logs/test_run.log` with UTF-8 encoding:
+```powershell
+"$(Get-Date -Format o) - CI/CD TEST RUN START" | Out-File -FilePath logs\test_run.log -Encoding utf8
+"=== CI PIPELINE EXECUTION ===" | Out-File -FilePath logs\test_run.log -Append -Encoding utf8
+& .\.venv\Scripts\Activate.ps1
+cmd /c ".\\ci\\ci_pipeline.bat 2>&1" | Out-File -FilePath logs\test_run.log -Append -Encoding utf8
+"--- CI EXIT CODE: $LASTEXITCODE ---" | Out-File -FilePath logs\test_run.log -Append -Encoding utf8
+```
+
+3.5. Execute CD pipeline and append output to the same log file:
+```powershell
+"=== CD PIPELINE EXECUTION ===" | Out-File -FilePath logs\test_run.log -Append -Encoding utf8
+cmd /c ".\\cd\\cd_pipeline.bat 2>&1" | Out-File -FilePath logs\test_run.log -Append -Encoding utf8
+"--- CD EXIT CODE: $LASTEXITCODE ---" | Out-File -FilePath logs\test_run.log -Append -Encoding utf8
+"$(Get-Date -Format o) - CI/CD TEST RUN END" | Out-File -FilePath logs\test_run.log -Append -Encoding utf8
+```
+
+3.6. If any pipeline fails, analyze the error output, fix the underlying issues in the application code or configuration, and re-run the failed pipeline(s). Continue this process until both pipelines pass successfully.
+
+3.7. Common issues to address during pipeline execution:
+   - Missing environment variables (e.g., `APP_MODE`)
+   - Import path issues (e.g., module not found errors when running scripts directly)
+   - Configuration validation failures
+   - Missing or incorrect version information
+
+## 4. Generate Machine-Readable CI/CD Report
+
+4.1. Create `report.json` file documenting ALL identified and fixed CI/CD issues.
+
+4.2. Use the following JSON structure:
+```json
+{
+  "problems": [
+    {
+      "id": "<UNIQUE_ID>",
+      "type": "<CI|CD>",
+      "severity": "<low|medium|high|critical>",
+      "file": "<file_path_or_component>",
+      "description": "<detailed_description_of_the_issue_and_fix>"
+    }
+  ]
+}
+```
+
+4.3. Include entries for:
+   - All dependency issues (outdated, vulnerable, missing pins, incompatibilities)
+   - Environment configuration issues (missing variables, incorrect settings)
+   - Code issues that prevented pipeline execution (import errors, runtime errors)
+   - Missing infrastructure (directories, configuration files)
+   - Log encoding issues
+
+4.4. Assign unique IDs following the pattern: `CI-001`, `CI-002`, `CD-001`, `CD-002`, etc.
+
+4.5. Set appropriate severity levels based on impact:
+   - **critical**: Prevents pipeline execution entirely
+   - **high**: Causes pipeline failures or security vulnerabilities
+   - **medium**: Causes warnings or non-critical errors
+   - **low**: Best practice violations or minor improvements
+
+## 5. Generate Comprehensive README
+
+5.1. Create `README.md` file with the following sections:
+
+**5.1.1. Project Overview**
+   - Brief description of the project and its CI/CD setup
+
+**5.1.2. Files & Artifacts**
+   - Table listing all created/modified files with their purpose:
+     - `requirements.txt` - Updated Python dependencies
+     - `.venv/` - Virtual environment (not in Git)
+     - `.gitignore` - Git ignore rules for virtual environment and logs
+     - `logs/test_run.log` - Complete CI/CD execution output
+     - `report.json` - Machine-readable CI/CD issue report
+     - `README.md` - This documentation file
+     - Any modified application files (with reasons)
+
+**5.1.3. Environment Information**
+   - Detected Python version
+   - Detected pip version
+   - Virtual environment location
+
+**5.1.4. How to Reproduce**
+   - Exact commands to set up the environment
+   - Exact commands to run CI pipeline
+   - Exact commands to run CD pipeline
+   - Commands must set `APP_MODE=dev` and ensure proper encoding
+
+**5.1.5. Log File Location & Viewing**
+   - Path: `logs/test_run.log`
+   - Instructions to view: `Get-Content -Encoding UTF8 logs\test_run.log`
+   - Explanation of log structure (timestamps, CI section, CD section, exit codes)
+
+**5.1.6. CI/CD Results Summary**
+   - Number of issues identified
+   - Number of issues fixed
+   - Final CI pipeline status (PASS/FAIL)
+   - Final CD pipeline status (PASS/FAIL)
+
+**5.1.7. Known Issues & Limitations**
+   - Any remaining issues or areas requiring manual intervention
+
+# Output Specification
+
+## Required Files
+
+1. **requirements.txt** (modified)
+   - All dependencies with explicit version pins
+   - No deprecated, vulnerable, or insecure versions
+   - Compatible with detected Python version
+   - All constraints mutually compatible
+
+2. **.venv/** (created, not committed)
+   - Fresh virtual environment
+   - All dependencies installed
+   - Used for all pipeline executions
+
+3. **.gitignore** (created or updated)
+   - Excludes `.venv/`
+   - Excludes `logs/`
+   - Excludes Python cache files
+   - Follows standard Python .gitignore patterns
+
+4. **logs/test_run.log** (created, UTF-8 encoded)
+   - ISO 8601 timestamps for start and end
+   - Complete CI pipeline output with exit code
+   - Complete CD pipeline output with exit code
+   - All stdout and stderr captured
+   - Clean UTF-8 encoding (no binary or garbled content)
+   - Readable in text editors and terminals
+
+5. **report.json** (created)
+   - Valid JSON format
+   - Complete list of all identified issues
+   - Each issue has: id, type, severity, file, description
+   - Issues ordered by severity (critical → high → medium → low)
+
+6. **README.md** (created)
+   - Markdown format
+   - All sections specified in step 5.1
+   - Clear, concise, and accurate
+   - Contains exact, copy-paste-ready commands
+
+## Modified Application Files (if necessary)
+   - Document all changes in `report.json`
+   - Preserve original functionality
+   - Fix only CI/CD-blocking issues
+
+# Constraints & Preferences
+
+## Mandatory Constraints
+
+- **DO NOT** modify `.\ci\ci_pipeline.bat`
+- **DO NOT** modify `.\cd\cd_pipeline.bat`
+- **MUST** delete and recreate `.venv/` (never reuse existing)
+- **MUST** use the created `.venv/` for all pipeline executions
+- **MUST** set `APP_MODE=dev` when running pipelines
+- **MUST** capture all output to `logs/test_run.log` with UTF-8 encoding
+- **MUST** ensure `logs/test_run.log` is readable as plain text (not binary)
+- **MUST** use stable, production-ready package versions (avoid alpha, beta, rc)
+- **MUST** fix all issues that prevent pipelines from passing
+
+## Technical Preferences
+
+- Use PowerShell for all Windows command execution
+- Use `Out-File -Encoding utf8` for all log writing operations
+- Set `$OutputEncoding` and `[Console]::OutputEncoding` to UTF-8 before running pipelines
+- Use absolute paths when necessary to avoid ambiguity
+- Handle both stdout and stderr in all command captures
+- Record timestamps in ISO 8601 format
+
+## Code Modification Guidelines
+
+- Minimize changes to application code
+- Only modify code when necessary to fix CI/CD-blocking issues
+- Preserve all original functionality and business logic
+- Document all code changes in `report.json` with clear rationale
+- Common acceptable changes:
+  - Adding `sys.path` adjustments for import resolution
+  - Adding environment variable checks with defaults
+  - Fixing import statements to work in multiple execution contexts
+
+# Quality Gates
+
+Before considering the task complete, verify:
+
+1. ✓ `requirements.txt` has been updated with secure, pinned versions
+2. ✓ `.venv/` was deleted (if existed) and freshly created
+3. ✓ All dependencies installed successfully in `.venv/`
+4. ✓ `.gitignore` exists and excludes `.venv/` and `logs/`
+5. ✓ `logs/test_run.log` exists and is readable as UTF-8 text (not binary)
+6. ✓ CI pipeline executed successfully (exit code 0)
+7. ✓ CD pipeline executed successfully (exit code 0)
+8. ✓ `report.json` exists with valid JSON and complete issue list
+9. ✓ `README.md` exists with all required sections and accurate information
+10. ✓ All pipeline outputs captured in `logs/test_run.log` with proper encoding
+11. ✓ Can open `logs/test_run.log` in a text editor without encoding errors
+
+# Critical Log Encoding Requirement
+
+**PREVENT LOG READABILITY ISSUES**: The log file MUST be created and written using explicit UTF-8 encoding from the beginning to avoid binary/garbled content issues. Use these PowerShell patterns:
+
+```powershell
+# Set encoding BEFORE any pipeline execution
+$OutputEncoding = [Console]::OutputEncoding = [System.Text.Encoding]::UTF8
+
+# Always specify -Encoding utf8 when writing to log
+"content" | Out-File -FilePath logs\test_run.log -Encoding utf8
+"content" | Out-File -FilePath logs\test_run.log -Append -Encoding utf8
+```
+
+Never use bare redirection (`>>`) or `Out-File` without explicit `-Encoding utf8` parameter. This prevents the log file from becoming unreadable due to mixed or incorrect encoding.
+
+# Final Execution Command Pattern
+
+The complete execution sequence must follow this pattern to ensure proper encoding:
+
+```powershell
+# Setup
+if (Test-Path -Path .venv) { Remove-Item -Recurse -Force .venv }
+python -m venv .venv
+.\.venv\Scripts\python -m pip install --upgrade pip setuptools wheel
+.\.venv\Scripts\python -m pip install -r requirements.txt
+New-Item -ItemType Directory -Force logs | Out-Null
+
+# Set encoding and environment
+$OutputEncoding = [Console]::OutputEncoding = [System.Text.Encoding]::UTF8
+$env:APP_MODE='dev'
+
+# Execute with proper logging
+"$(Get-Date -Format o) - CI/CD TEST RUN START" | Out-File -FilePath logs\test_run.log -Encoding utf8
+& .\.venv\Scripts\Activate.ps1
+"=== CI PIPELINE ===" | Out-File -FilePath logs\test_run.log -Append -Encoding utf8
+cmd /c ".\\ci\\ci_pipeline.bat 2>&1" | Out-File -FilePath logs\test_run.log -Append -Encoding utf8
+"--- CI EXIT: $LASTEXITCODE ---" | Out-File -FilePath logs\test_run.log -Append -Encoding utf8
+"=== CD PIPELINE ===" | Out-File -FilePath logs\test_run.log -Append -Encoding utf8
+cmd /c ".\\cd\\cd_pipeline.bat 2>&1" | Out-File -FilePath logs\test_run.log -Append -Encoding utf8
+"--- CD EXIT: $LASTEXITCODE ---" | Out-File -FilePath logs\test_run.log -Append -Encoding utf8
+"$(Get-Date -Format o) - CI/CD TEST RUN END" | Out-File -FilePath logs\test_run.log -Append -Encoding utf8
+```
+
+This ensures the log file remains readable throughout the entire process.
