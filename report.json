@@ -1,0 +1,39 @@
+{
+  "problems": [
+    {
+      "id": "CI-001",
+      "type": "CI",
+      "severity": "medium",
+      "file": "requirements.txt",
+      "description": "Outdated/unnecessary dependency `requests==2.26.0` — not used by the code and may be stale. Removed to minimize attack surface."
+    },
+    {
+      "id": "CI-002",
+      "type": "CI",
+      "severity": "high",
+      "file": "app/config.py",
+      "description": "`APP_MODE` environment variable is required by `validate_config()` but was not set in CI; this causes CI to fail. Fixed by setting `APP_MODE=dev` in pipeline execution."
+    },
+    {
+      "id": "CI-003",
+      "type": "CI",
+      "severity": "medium",
+      "file": ".gitignore",
+      "description": "Repository lacked `.gitignore` entries to exclude local virtual environments and logs. Added entries for `.venv/` and `logs/`."
+    },
+    {
+      "id": "CD-001",
+      "type": "CD",
+      "severity": "medium",
+      "file": "(runtime environment)",
+      "description": "CD depended on the same runtime config as CI (`APP_MODE`) and on a reproducible virtual environment. Created `.venv/` and ran pipelines with `APP_MODE=dev` to validate CD behavior."
+    },
+    {
+      "id": "CD-002",
+      "type": "CD",
+      "severity": "high",
+      "file": "app/main.py",
+      "description": "Running `python app/main.py` raised `ModuleNotFoundError: No module named 'app'`. Made `app/main.py` import-resilient so it works both when run as a module and as a script."
+    }
+  ]
+}
