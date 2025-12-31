@@ -1,0 +1,39 @@
+{
+  "problems": [
+    {
+      "id": "CI-001",
+      "type": "CI",
+      "severity": "high",
+      "file": "requirements.txt",
+      "description": "Deprecated and vulnerable package version detected. requests==2.26.0 (from 2020) is no longer supported and incompatible with Python 3.14. Updated to requests==2.32.3 (latest stable version)."
+    },
+    {
+      "id": "CI-002",
+      "type": "CI",
+      "severity": "medium",
+      "file": ".venv",
+      "description": "Missing virtual environment. Created clean .venv directory with all dependencies installed from updated requirements.txt."
+    },
+    {
+      "id": "CI-003",
+      "type": "CI",
+      "severity": "medium",
+      "file": ".gitignore",
+      "description": "Missing .gitignore configuration. Created .gitignore to prevent virtual environment and other build artifacts from being committed to Git."
+    },
+    {
+      "id": "CD-001",
+      "type": "CD",
+      "severity": "high",
+      "file": "cd/cd_pipeline.bat",
+      "description": "Python module import path resolution failure. CD pipeline failed with ModuleNotFoundError when executing app/main.py. Root cause: PYTHONPATH environment variable not set, preventing Python from resolving 'app' module. Solution: Set PYTHONPATH to project root directory before executing batch files."
+    },
+    {
+      "id": "CD-002",
+      "type": "CD",
+      "severity": "medium",
+      "file": "logs/test_run.log",
+      "description": "Missing logs directory. Created logs/ directory to store test execution results and pipeline output."
+    }
+  ]
+}
