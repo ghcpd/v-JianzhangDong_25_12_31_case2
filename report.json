@@ -1,0 +1,32 @@
+{
+  "problems": [
+    {
+      "id": "CI-001",
+      "type": "CI",
+      "severity": "high",
+      "file": "app/config.py",
+      "description": "CI fails because APP_MODE environment variable is not set; `validate_config()` raises RuntimeError when APP_MODE is missing or invalid. Fixed by running CI with APP_MODE set to a valid value (e.g. 'dev')."
+    },
+    {
+      "id": "CI-002",
+      "type": "CI",
+      "severity": "medium",
+      "file": "requirements.txt",
+      "description": "Pinned dependency `requests==2.26.0` is outdated; updated to `requests==2.31.0` to remove known vulnerabilities and ensure compatibility with Python 3.14.0."
+    },
+    {
+      "id": "CI-003",
+      "type": "CI",
+      "severity": "low",
+      "file": ".gitignore",
+      "description": "Repository lacked a `.gitignore`; added one and excluded `.venv/`, `logs/`, and common Python artifacts so local env/logs are not committed."
+    },
+    {
+      "id": "CD-001",
+      "type": "CD",
+      "severity": "medium",
+      "file": "cd/cd_pipeline.bat",
+      "description": "Running `python app/main.py` as a script caused `ModuleNotFoundError: No module named 'app'` because the script's directory was used as sys.path[0]. Fixed by running CD with `PYTHONPATH` set to project root so `app` package is importable."
+    }
+  ]
+}

@@ -1,0 +1,16 @@
+# Virtual environment
+.venv/
+
+# Byte-compiled / cache
+__pycache__/
+*.py[cod]
+
+# Logs
+logs/
+
+# Environment files
+.env
+
+# Editor directories
+.vscode/
+.idea/
