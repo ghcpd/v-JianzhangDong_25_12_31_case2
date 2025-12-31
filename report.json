@@ -1,0 +1,39 @@
+{
+  "problems": [
+    {
+      "id": "CI-001",
+      "type": "CI",
+      "severity": "high",
+      "file": "requirements.txt",
+      "description": "Outdated requests version (2.26.0) with potential security vulnerabilities updated to stable 2.32.3"
+    },
+    {
+      "id": "CI-002",
+      "type": "CI",
+      "severity": "medium",
+      "file": ".gitignore",
+      "description": "Missing .gitignore file to exclude virtual environment from version control"
+    },
+    {
+      "id": "CI-003",
+      "type": "CI",
+      "severity": "medium",
+      "file": "ci/ci_pipeline.bat",
+      "description": "Missing APP_MODE environment variable causing configuration validation to fail"
+    },
+    {
+      "id": "CD-001",
+      "type": "CD",
+      "severity": "high",
+      "file": "cd/cd_pipeline.bat",
+      "description": "Incorrect Python execution command (python app/main.py) causing ModuleNotFoundError, changed to python -m app.main"
+    },
+    {
+      "id": "CD-002",
+      "type": "CD",
+      "severity": "medium",
+      "file": "cd/cd_pipeline.bat",
+      "description": "Missing APP_MODE environment variable causing runtime execution to fail"
+    }
+  ]
+}
